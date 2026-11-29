@@ -1,6 +1,6 @@
 # CEAK Digital — Checklist de entrega e aceite
 
-Atualizado em 25/11/2026. Repositório existente: `VictorHugoSimon/allankardecpenapolis`.
+Atualizado em 29/11/2026. Repositório existente: `VictorHugoSimon/allankardecpenapolis`.
 
 ## Plataformas publicadas
 
@@ -16,6 +16,17 @@ Atualizado em 25/11/2026. Repositório existente: `VictorHugoSimon/allankardecpe
 - Neon: cron `cron.notificacoes.executado` com HTTP 200 nos dias 23, 24 e 25/11/2026. Nessas três execuções, fila vazia e nenhum envio realizado; isso **não** comprova entrega em aparelhos reais.
 - O estado `READY` indica publicação técnica de prévia, não validação de dados oficiais, aceite humano ou promoção para domínio definitivo.
 - Permanecem fora do escopo da entrega inicial: importação de usuários/extratos e ativação de contas bancárias, por decisão de implantação. A plataforma deve funcionar com listas vazias, rascunhos e cadastros novos.
+
+## Atualização de qualidade e publicação — 29/11/2026
+
+- Revisão atual de código: `8bb64717f904ec1c613ca08ada3c1e0cf71f8774`.
+- CI completa [46272160025](https://github.com/VictorHugoSimon/allankardecpenapolis/actions/runs/46272160025): **success** após correção de formatação; inclui Prettier, TypeScript, lint, testes, build e verificações E2E.
+- Auditoria pública [46268902395](https://github.com/VictorHugoSimon/allankardecpenapolis/actions/runs/46268902395): **success**; verifica as URLs publicadas, o manifesto, os ícones e o worker, além de endpoints de saúde e proteção contra acesso anônimo ao cron.
+- App PWA: último deployment Vercel observado em **READY** para a revisão `8bb6471`.
+- Gestão e site: últimos deployments **READY** da revisão `68f25e2`; os builds solicitados para `8bb6471` foram cancelados porque esse commit alterou apenas arquivos do aplicativo. Isso **não** representa indisponibilidade das duas plataformas.
+- Esses resultados validam o fluxo técnico automatizado e a publicação de prévia, **não** constituem evidência de uso em aparelhos reais ou aceite institucional.
+- Permanecem pendentes o teste de push com consentimento e aplicativo fechado em Android/iPhone, a verificação presencial dos fluxos por perfil, as configurações externas necessárias e a aprovação do responsável pelo CEAK.
+- Nenhuma migração de dados, importação de usuários, cadastro bancário, cobrança real ou liberação de produção definitiva foi executada nesta atualização.
 
 ## Matriz operacional de aceite — evidência ainda necessária
 
