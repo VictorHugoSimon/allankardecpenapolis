@@ -4,7 +4,11 @@ import { runInNewContext } from 'node:vm';
 
 const source = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
 
-function carregarWorker(options?: { falharCache?: boolean; falharAberturaCache?: boolean; falharRede?: boolean }) {
+function carregarWorker(options?: {
+  falharCache?: boolean;
+  falharAberturaCache?: boolean;
+  falharRede?: boolean;
+}) {
   const handlers = new Map<string, (event: unknown) => void>();
   const openWindow = vi.fn(async () => undefined);
   const add = options?.falharCache
