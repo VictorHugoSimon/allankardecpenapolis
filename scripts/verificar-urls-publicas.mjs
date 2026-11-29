@@ -53,7 +53,51 @@ async function verificar(nome, endereco) {
   }
 }
 
-const resultados = await Promise.all(destinos.map(([nome, url]) => verificar(nome, url)));
+/** Saúde do aplicativo: HTTP 200 não basta quando o banco está indisponível. */
+async function verificarSaude(nome, endereco) {
+  try {
+    const url = new URL('/api/health', endereco);
+    if (url.protocol !== 'https:') throw new Error('HTTPS obrigatório');
+    const resposta = await fetch(url, {
+      redirect: 'manual',
+      signal: AbortSignal.timeout(15000),
+      headers: { 'user-agent': 'CEAK-Digital-Smoke-Check/1.0' },
+    });
+    const tipo = resposta.headers.get('content-type') || '';
+    const dados = tipo.includes('application/json') ? await resposta.json() : null;
+    const ok = resposta.status === 200 && dados?.status === 'ok' && dados?.banco === 'ok';
+    console.log(`${ok ? 'OK' : 'FALHA'}: ${nome} — saúde da aplicação e do banco`);
+    return ok;
+  } catch {
+    console.error(`FALHA: ${nome} — não foi possível verificar a saúde da aplicação`);
+    return false;
+  }
+}
+
+/** O endpoint do agendador não deve aceitar chamadas públicas sem credencial. */
+async function verificarCronProtegido(endereco) {
+  try {
+    const url = new URL('/api/cron/notificacoes', endereco);
+    const resposta = await fetch(url, {
+      redirect: 'manual',
+      signal: AbortSignal.timeout(15000),
+      headers: { 'user-agent': 'CEAK-Digital-Smoke-Check/1.0' },
+    });
+    const ok = resposta.status === 401;
+    console.log(`${ok ? 'OK' : 'FALHA'}: Cron de notificações — acesso anônimo HTTP ${resposta.status}`);
+    return ok;
+  } catch {
+    console.error('FALHA: Cron de notificações — consulta indisponível');
+    return false;
+  }
+}
+
+const resultados = await Promise.all([
+  ...destinos.map(([nome, url]) => verificar(nome, url)),
+  verificarSaude('CEAK App', destinos[1][1]),
+  verificarSaude('CEAK Gestão', destinos[2][1]),
+  verificarCronProtegido(destinos[2][1]),
+]);
 if (resultados.every(Boolean)) {
   console.log('Smoke HTTP público aprovado. Homologação funcional e mobile ainda necessária.');
 } else {
