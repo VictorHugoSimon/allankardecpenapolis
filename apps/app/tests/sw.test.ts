@@ -101,9 +101,7 @@ describe('abertura de notificações com PWA já aberto', () => {
     const navigate = vi.fn(async () => {
       throw new Error('aba encerrada');
     });
-    self.clients.matchAll.mockResolvedValue([
-      { url: 'https://app.ceak.example/', focus, navigate },
-    ]);
+    self.clients.matchAll.mockResolvedValue([{ url: 'https://app.ceak.example/', focus, navigate }]);
     let tarefa: Promise<unknown> | undefined;
     handlers.get('notificationclick')!({
       notification: { data: { path: '/agenda' }, close: vi.fn() },
@@ -207,7 +205,9 @@ describe('recebimento de notificações push', () => {
     let tarefa: Promise<unknown> | undefined;
     handlers.get('push')!({
       data: {
-        json: () => { throw new SyntaxError('JSON inválido'); },
+        json: () => {
+          throw new SyntaxError('JSON inválido');
+        },
         text: () => 'Comunicado do Centro',
       },
       waitUntil: (p: Promise<unknown>) => {
