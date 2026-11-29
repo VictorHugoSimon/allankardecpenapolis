@@ -36,7 +36,7 @@ async function verificar(nome, endereco) {
       resposta.ok &&
       tipo.includes('text/html') &&
       destino.protocol === 'https:' &&
-      !destino.hostname.endsWith('vercel.com');
+      destino.origin === url.origin;
     console.log(
       `${ok ? 'OK' : 'FALHA'}: ${nome} — HTTP ${resposta.status}, ${tipo.split(';')[0] || 'sem content-type'}`,
     );
@@ -58,6 +58,7 @@ async function verificarSaude(nome, endereco) {
   try {
     const url = new URL('/api/health', endereco);
     if (url.protocol !== 'https:') throw new Error('HTTPS obrigatório');
+    if (url.origin !== new URL(endereco).origin) throw new Error('Origem divergente');
     const resposta = await fetch(url, {
       redirect: 'manual',
       signal: AbortSignal.timeout(15000),
@@ -84,7 +85,9 @@ async function verificarCronProtegido(endereco) {
       headers: { 'user-agent': 'CEAK-Digital-Smoke-Check/1.0' },
     });
     const ok = resposta.status === 401;
-    console.log(`${ok ? 'OK' : 'FALHA'}: Cron de notificações — acesso anônimo HTTP ${resposta.status}`);
+    console.log(
+      `${ok ? 'OK' : 'FALHA'}: Cron de notificações — acesso anônimo HTTP ${resposta.status}`,
+    );
     return ok;
   } catch {
     console.error('FALHA: Cron de notificações — consulta indisponível');
